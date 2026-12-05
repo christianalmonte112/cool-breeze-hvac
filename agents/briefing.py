@@ -9,6 +9,7 @@ import os
 from datetime import datetime, timezone
 
 from config import LOW_CASH_THRESHOLD, TODAY
+from memory import past_decisions
 
 AGENT = "briefing"
 
@@ -36,9 +37,15 @@ def _template(database) -> dict:
         f"{auto} actions were taken automatically and {waiting} items need your decision."
         f"{cash_line}"
     )
+    memories = past_decisions()
+    if memories:
+        briefing = briefing.rstrip() + " " + " ".join(memories.splitlines())
     items = []
     for item in database.owner_queue.find().sort("_id", 1):
         sentence = (item.get("summary") or item.get("reason") or "").strip()
+        for line in memories.splitlines():
+            if item["target_id"] in line and line not in sentence:
+                sentence = sentence.rstrip() + " " + line
         items.append({"target_id": item["target_id"], "sentence": sentence})
     return {"briefing": briefing, "items": items}
 
@@ -55,6 +62,7 @@ def _from_model(fallback: dict) -> dict:
         "plus one plain-English sentence for each item. "
         "Do not approve, decline, pay, or change any amount. "
         "Keep every dollar amount, date, and id exactly as given. "
+        "If the facts mention a past Approve or Decline, keep that sentence. "
         "Reply as JSON with keys briefing (string) and items "
         "(a list of objects with target_id and sentence).\n\n"
         f"Facts:\n{fallback['briefing']}\n\nItems:\n{lines}"
@@ -86,7 +94,15 @@ def _from_model(fallback: dict) -> dict:
         items = []
         for item in fallback["items"]:
             sentence = by_id.get(item["target_id"]) or item["sentence"]
+            for marker in ("You approved ", "You declined "):
+                at = item["sentence"].find(marker)
+                if at != -1 and marker not in sentence:
+                    sentence = sentence.rstrip() + " " + item["sentence"][at:]
             items.append({"target_id": item["target_id"], "sentence": sentence})
+        for marker in ("You approved ", "You declined "):
+            at = fallback["briefing"].find(marker)
+            if at != -1 and marker not in briefing:
+                briefing = briefing.rstrip() + " " + fallback["briefing"][at:]
         return {"briefing": briefing, "items": items}
     except Exception:
         return fallback

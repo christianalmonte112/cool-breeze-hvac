@@ -16,11 +16,11 @@ On the demo data the department finishes with **10 actions taken automatically, 
 
 **CFO** runs Cash, then Collections, then Payments, then reviews what was escalated. It can approve up to $2,500 when nothing about the item is suspicious. A bill is approved only when paying it keeps every forecast day at $5,000 or more. Otherwise the bill is deferred to the owner. Over $2,500, more than 90 days overdue, or suspicious goes to the owner with a short summary. The run ends with the line `X actions taken automatically, Y sent to the owner.`
 
-A briefing step runs after the CFO. It writes a short morning note and one plain-English sentence for each owner item. It does not approve, decline, or change a dollar decision.
+A briefing step runs after the CFO. It writes a short morning note and one plain-English sentence for each owner item. It does not approve, decline, or change a dollar decision. When the owner clicks Approve or Decline, that choice is saved in Cognee. The next briefing mentions it, for example "You declined QuickParts Supply last time." Cognee uses the same `OPENAI_API_KEY`. If Cognee is not installed or the call fails, the click still stands and the briefing continues without that memory.
 
 ## Tools
 
-Python, FastAPI, MongoDB Atlas, OpenAI, and Cursor. The sample `.env` can point at Atlas or at MongoDB on your own machine (`mongodb://127.0.0.1:27017`). The database name is `cool_breeze`.
+Python, FastAPI, MongoDB Atlas, OpenAI, Cognee, and Cursor. The sample `.env` can point at Atlas or at MongoDB on your own machine (`mongodb://127.0.0.1:27017`). The database name is `cool_breeze`.
 
 ## Run it
 

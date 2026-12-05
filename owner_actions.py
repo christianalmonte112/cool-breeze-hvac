@@ -5,6 +5,7 @@ from datetime import date
 from activity import log_action
 from agents.collections import ALREADY_PAID
 from config import TODAY
+from memory import remember_decision
 from messages import reminder_text
 
 
@@ -30,6 +31,7 @@ def decide(database, target_id: str, choice: str) -> None:
             outcome="owner",
         )
     database.owner_queue.delete_many({"target_id": target_id})
+    remember_decision(database, item, choice)
 
 
 def _approve(database, item, amount: float) -> None:
