@@ -4,7 +4,7 @@ A small finance department for Cool Breeze HVAC. Four agents (Collections, Cash,
 
 The dollar limits and the demo date (`2026-12-05`) live in `config.py`. Decisions come from those rules. An API key is optional and is not required for this step.
 
-This folder has the project setup, the demo data, and the Collections, Cash, and Payments agents. The CFO is not built yet.
+This folder has the project setup, the demo data, and all four agents. The web page is not built yet.
 
 ## What is here
 
@@ -16,6 +16,7 @@ This folder has the project setup, the demo data, and the Collections, Cash, and
 | `run_collections.py` | Runs the Collections agent and prints the activity log |
 | `run_cash.py` | Runs the Cash agent and prints the 30-day forecast |
 | `run_payments.py` | Runs the Payments agent and prints the activity log |
+| `run_all.py` | Runs Cash, Collections, Payments, and the CFO |
 | `activity.py` | Shared log writer used by every agent |
 | `data/` | Invoices, payments, bills, and vendors |
 | `.env.example` | The settings you copy into `.env` (never commit `.env`) |
@@ -96,3 +97,17 @@ A bill is paid only when the vendor is regular, the amount is under $500, and it
 - BILL-2008 and the rent bill BILL-2010 are escalated to the CFO.
 - BILL-2009 is held for the owner because QuickParts Supply is not on the vendor list.
 - The other small regular bills, BILL-2001, BILL-2002, BILL-2005, and BILL-2007, are paid.
+
+## Run the whole department
+
+```bash
+python run_all.py
+```
+
+The CFO runs Cash, then Collections, then Payments, then decides the escalations. The last line is the summary. On the demo data it is:
+
+```text
+10 actions taken automatically, 6 sent to the owner.
+```
+
+The owner queue holds INV-1015 (already paid), INV-1012 (more than 90 days), BILL-2004 (duplicate), BILL-2009 (new vendor), BILL-2008 (paying it does not keep cash at $5,000), and BILL-2010 (over $2,500). The CFO approves the Harbor Gym reminder, INV-1007, because it is under $2,500.

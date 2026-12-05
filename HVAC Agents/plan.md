@@ -81,7 +81,7 @@ Every action records: timestamp, agent, action, target id, amount, reason, and o
 | 3 | Collections agent and the activity log | Done |
 | 4 | Cash agent and the 30-day forecast table | Done |
 | 5 | Payments agent | Done |
-| 6 | CFO agent and `python run_all.py` | Not started |
+| 6 | CFO agent and `python run_all.py` | Done |
 | 7 | One web page: summary, owner queue, activity log, cash chart, Reset and Run buttons | Not started |
 | 8 | `tests/test_answer_key.py` checks the results below | Not started |
 
@@ -177,6 +177,16 @@ python run_payments.py
 
 You want BILL-2003 and BILL-2006 paid, BILL-2004 held as a duplicate, BILL-2009 held as a new vendor, and BILL-2008 plus the rent bill escalated to the CFO.
 
+## Step 6 test
+
+From the `codes` folder, after the demo data is loaded:
+
+```bash
+python run_all.py
+```
+
+The last line should be `10 actions taken automatically, 6 sent to the owner.`
+
 ## Stop
 
-Step 5 is done. The next step does not start until you say **next**.
+Step 6 is done. The next step does not start until you say **next**.

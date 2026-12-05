@@ -79,6 +79,41 @@ def new_vendor_explanation(bill) -> str:
     )
 
 
+def too_old_explanation(invoice, days_overdue: int) -> str:
+    fallback = (
+        f"{invoice['customer']}'s invoice {invoice['invoice_id']} for {_money(invoice['amount'])} "
+        f"is {days_overdue} days overdue, which is more than 90 days. "
+        "Please decide whether to keep chasing it."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this very old invoice:\n" + fallback,
+        fallback,
+    )
+
+
+def over_limit_explanation(bill) -> str:
+    fallback = (
+        f"{bill['bill_id']} from {bill['vendor']} for {_money(bill['amount'])} "
+        "is over the CFO's $2,500 limit. Please decide whether to pay it."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this bill over the CFO limit:\n" + fallback,
+        fallback,
+    )
+
+
+def defer_bill_explanation(bill, low_date: str, low_balance: float) -> str:
+    fallback = (
+        f"Paying {bill['bill_id']} for {_money(bill['amount'])} does not keep the cash "
+        f"forecast at $5,000 or more. The lowest point is {_money(low_balance)} on {low_date}. "
+        "Please decide whether to pay it."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this deferred bill:\n" + fallback,
+        fallback,
+    )
+
+
 def already_paid_explanation(invoice) -> str:
     fallback = (
         f"{invoice['customer']}'s invoice {invoice['invoice_id']} for "
