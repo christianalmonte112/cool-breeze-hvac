@@ -77,7 +77,7 @@ Every action records: timestamp, agent, action, target id, amount, reason, and o
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Project setup, `config.py`, and a MongoDB script that prints `Connected` | Done |
-| 2 | Fake invoices, payments, bills, vendors, and a seed script | Waiting for **next** |
+| 2 | Fake invoices, payments, bills, vendors, and a seed script | Done |
 | 3 | Collections agent and the activity log | Not started |
 | 4 | Cash agent and the 30-day forecast table | Not started |
 | 5 | Payments agent | Not started |
@@ -137,6 +137,16 @@ About 20 invoices and about 10 bills. Most of the other rows are ordinary.
 - BILL-2009: held and sent to the owner (new vendor)
 - The cash agent logs a low-cash warning around the rent due date
 
+## Step 2 test
+
+From the `codes` folder, after the connection check works:
+
+```bash
+python seed.py
+```
+
+You want `Seeded`, then 20 invoices, 8 payments, 10 bills, and 5 vendors.
+
 ## Stop
 
-Step 1 is done. The next step does not start until you say **next**.
+Step 2 is done. The next step does not start until you say **next**.

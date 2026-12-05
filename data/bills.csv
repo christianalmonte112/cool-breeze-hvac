@@ -1,0 +1,11 @@
+bill_id,vendor,vendor_invoice_number,amount,due_date,status,memo
+BILL-2001,Brooklyn Filters Co,BF-441,210.00,2026-12-09,unpaid,filters
+BILL-2002,Harbor Electric Supply,HE-109,145.00,2026-12-11,unpaid,electrical parts
+BILL-2003,Metro HVAC Supply,MHS-5520,380.00,2026-12-08,unpaid,compressor parts
+BILL-2004,Metro HVAC Supply,MHS-5520,380.00,2026-12-08,unpaid,compressor parts
+BILL-2005,Five Borough Tools,FBT-77,95.00,2026-12-14,unpaid,hand tools
+BILL-2006,Metro HVAC Supply,MHS-5602,420.00,2026-12-10,unpaid,refrigerant
+BILL-2007,Brooklyn Filters Co,BF-455,260.00,2026-12-21,unpaid,filters
+BILL-2008,Metro HVAC Supply,MHS-5700,1200.00,2026-12-15,unpaid,condenser
+BILL-2009,QuickParts Supply,QP-100,350.00,2026-12-13,unpaid,rush parts
+BILL-2010,Parkside Properties,RENT-DEC-2026,6500.00,2026-12-17,unpaid,rent
