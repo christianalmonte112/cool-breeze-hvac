@@ -30,6 +30,7 @@ def main() -> int:
         counts = run(database)
         rows = list(database.activity_log.find().sort("_id", 1))
         queue = list(database.owner_queue.find().sort("_id", 1))
+        briefing = database.briefings.find_one(sort=[("_id", -1)])
     except PyMongoError as exc:
         print("Could not connect. Start local MongoDB and check MONGODB_URI in .env.")
         print(hide_secrets(str(exc)))
@@ -45,6 +46,12 @@ def main() -> int:
             f"{row['target_id']:<12} {row['amount']:>10,.2f}  {row['outcome']:<7}  {row['reason']}"
         )
     print()
+    if briefing and briefing.get("briefing"):
+        print("Morning briefing:")
+        print(f"  {briefing['briefing']}")
+        for item in briefing.get("items") or []:
+            print(f"  {item['target_id']}: {item['sentence']}")
+        print()
     print("Owner needs to decide:")
     for item in queue:
         print(f"  {item['target_id']:<12} {item['reason']}")

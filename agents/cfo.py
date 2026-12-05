@@ -9,6 +9,7 @@ Anything over $2,500, more than 90 days overdue, or unsafe for cash goes to the 
 from datetime import date
 
 from activity import log_action, send_to_owner
+from agents.briefing import run as run_briefing
 from agents.cash import build_forecast, lowest_day, run as run_cash
 from agents.collections import run as run_collections
 from agents.payments import run as run_payments
@@ -142,13 +143,22 @@ def _review(database) -> None:
             )
             continue
         if not floor_holds:
-            low_date = worst["date"].isoformat()
+            warning = database.activity_log.find_one(
+                {"agent": "cash", "action": "low_cash_warning"},
+                sort=[("_id", -1)],
+            )
+            if warning is not None and warning.get("amount") is not None:
+                low_date = warning.get("target_id") or worst["date"].isoformat()
+                low_balance = warning["amount"]
+            else:
+                low_date = worst["date"].isoformat()
+                low_balance = worst["balance"]
             _send_owner(
                 database,
                 target_id=target_id,
                 amount=amount,
                 reason=CASH_FLOOR,
-                summary=defer_bill_explanation(bill, low_date, worst["balance"]),
+                summary=defer_bill_explanation(bill, low_date, low_balance),
             )
             continue
         database.bills.update_one({"bill_id": target_id}, {"$set": {"status": "paid"}})
@@ -176,6 +186,7 @@ def run(database) -> dict:
     run_collections(database)
     run_payments(database)
     _review(database)
+    run_briefing(database)
 
     return {
         "auto": database.activity_log.count_documents({"outcome": "auto"}),

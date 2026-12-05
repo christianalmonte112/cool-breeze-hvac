@@ -104,6 +104,18 @@
     }
     .card em { font-style: normal; color: var(--muted); font-size: 0.86rem; }
     .summary { color: var(--muted); margin: 4px 0 28px; }
+    .briefing {
+      background: var(--blue-soft);
+      border: 1px solid #c5d7ea;
+      border-left: 4px solid var(--blue);
+      border-radius: 14px;
+      padding: 16px 18px 14px;
+      margin-bottom: 22px;
+    }
+    .briefing h2 { margin: 0 0 8px; color: var(--blue-deep); }
+    .briefing p { margin: 0; }
+    .briefing ul { margin: 12px 0 0; padding-left: 18px; }
+    .briefing li { margin: 6px 0; }
     section { margin-top: 28px; }
     h2 { margin: 0 0 12px; font-size: 1.15rem; }
     .owner-list { display: grid; gap: 12px; }
@@ -184,6 +196,20 @@
     {% endif %}
     {% if notice %}
       <div class="notice">{{ notice }}</div>
+    {% endif %}
+
+    {% if briefing.text %}
+      <section class="briefing">
+        <h2>Morning briefing</h2>
+        <p>{{ briefing.text }}</p>
+        {% if briefing.notes %}
+          <ul>
+            {% for item in briefing.notes %}
+              <li><strong>{{ item.target_id }}.</strong> {{ item.sentence }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
     {% endif %}
 
     <div class="cards">

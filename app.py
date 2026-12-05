@@ -4,7 +4,7 @@ From the codes folder, with local MongoDB running:
 
     python app.py
 
-Then open http://localhost:8000
+Then open http://localhost:8001
 """
 
 import sys
@@ -19,6 +19,7 @@ from fastapi.templating import Jinja2Templates
 from pymongo.errors import PyMongoError
 from starlette.requests import Request
 
+from agents.briefing import latest as latest_briefing
 from agents.cash import build_forecast
 from agents.cfo import run as run_department
 from config import LOW_CASH_THRESHOLD, TODAY
@@ -43,6 +44,14 @@ def _stamp(value) -> str:
 
 def _money(value) -> str:
     return f"${float(value):,.2f}"
+
+
+def _briefing(database) -> dict:
+    """The note saved after the CFO runs, or a template when that run has not happened yet."""
+    saved = latest_briefing(database)
+    if saved and saved.get("briefing"):
+        return {"text": saved["briefing"], "notes": saved.get("items") or []}
+    return {"text": "", "notes": []}
 
 
 def _logged_lowest(database, forecast: list[dict]) -> dict:
@@ -114,7 +123,8 @@ def _chart(forecast: list[dict]) -> dict:
 def _snapshot() -> dict:
     client, database = connect()
     try:
-        forecast = build_forecast(database)
+        forecast = build_forecast(database, include_every_bill=True)
+        briefing = _briefing(database)
         automatic = database.activity_log.count_documents(
             {"outcome": "auto", "agent": {"$ne": "owner"}}
         )
@@ -156,6 +166,7 @@ def _snapshot() -> dict:
             "chart": _chart(forecast),
             "today": TODAY.strftime("%B %-d, %Y"),
             "floor": _money(LOW_CASH_THRESHOLD),
+            "briefing": briefing,
         }
     finally:
         client.close()
@@ -177,6 +188,7 @@ def _page(request: Request, notice: str = "") -> object:
             "chart": None,
             "today": TODAY.strftime("%B %-d, %Y"),
             "floor": _money(LOW_CASH_THRESHOLD),
+            "briefing": {"text": "", "notes": []},
         }
     data["notice"] = notice
     return TEMPLATES.TemplateResponse(request, "dashboard.html", data)
@@ -236,4 +248,4 @@ def _decide(target_id: str, choice: str) -> None:
 if __name__ == "__main__":
     import uvicorn
 
-    sys.exit(uvicorn.run(app, host="127.0.0.1", port=8000))
+    sys.exit(uvicorn.run(app, host="127.0.0.1", port=8001))

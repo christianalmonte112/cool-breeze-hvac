@@ -3,6 +3,7 @@
 Builds a 30-day forecast from the starting balance in config.py.
 Unpaid invoices that are not more than 90 days late are expected in:
 on the due date if they are not yet due, or within 7 days if they are already late.
+An invoice with a matching payment already on file is not incoming cash.
 Bills leave on their due date. A balance under $5,000 on any day is logged
 and sent to the CFO, with the date of the lowest balance.
 """
@@ -30,14 +31,32 @@ def _as_date(value: str) -> date:
     return date.fromisoformat(value)
 
 
-def build_forecast(database) -> list[dict]:
-    """One row per day, today first. Balance is the cash left at the end of that day."""
+def _already_collected(invoice, payments: list[dict]) -> bool:
+    """True when payments_received has this invoice id and the same amount."""
+    amount = _money(invoice["amount"])
+    return any(
+        payment.get("invoice_id") == invoice.get("invoice_id")
+        and _money(payment.get("amount") or 0) == amount
+        for payment in payments
+    )
+
+
+def build_forecast(database, *, include_every_bill: bool = False) -> list[dict]:
+    """One row per day, today first. Balance is the cash left at the end of that day.
+
+    include_every_bill reproduces the forecast Cash logs. Cash runs while every
+    bill is still unpaid. Later agents mark some bills paid, and this flag keeps
+    the chart on the forecast Cash already wrote down.
+    """
     window_start = TODAY
     window_end = TODAY + timedelta(days=FORECAST_DAYS - 1)
     money_in = {window_start + timedelta(days=offset): 0.0 for offset in range(FORECAST_DAYS)}
     money_out = dict(money_in)
+    payments = list(database.payments_received.find())
 
     for invoice in database.invoices.find({"status": "unpaid"}):
+        if _already_collected(invoice, payments):
+            continue
         due = _as_date(invoice["due_date"])
         late_days = (TODAY - due).days
         if late_days > AUTO_REMINDER_MAX_DAYS_OVERDUE:
@@ -46,7 +65,8 @@ def build_forecast(database) -> list[dict]:
         if window_start <= arrival <= window_end:
             money_in[arrival] = _money(money_in[arrival] + _money(invoice["amount"]))
 
-    for bill in database.bills.find({"status": "unpaid"}):
+    bill_query = {} if include_every_bill else {"status": "unpaid"}
+    for bill in database.bills.find(bill_query):
         due = _as_date(bill["due_date"])
         # A bill already due is treated as leaving today. Future bills leave on the due date.
         pay_on = TODAY if due < TODAY else due
@@ -81,7 +101,7 @@ def lowest_day(forecast: list[dict]) -> dict | None:
 def run(database) -> dict | None:
     """Write the low-cash warning when the forecast breaks the floor. Return that log row."""
     database.activity_log.delete_many({"agent": AGENT})
-    forecast = build_forecast(database)
+    forecast = build_forecast(database, include_every_bill=True)
     worst = lowest_day(forecast)
     if worst is None:
         return None

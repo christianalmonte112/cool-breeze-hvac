@@ -30,6 +30,7 @@ COLLECTIONS = (
     "vendors",
     "activity_log",
     "owner_queue",
+    "briefings",
 )
 
 FILES = {
