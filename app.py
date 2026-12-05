@@ -8,7 +8,7 @@ Then open http://localhost:8000
 """
 
 import sys
-from datetime import timezone
+from datetime import date, timezone
 from pathlib import Path
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -43,6 +43,25 @@ def _stamp(value) -> str:
 
 def _money(value) -> str:
     return f"${float(value):,.2f}"
+
+
+def _logged_lowest(database, forecast: list[dict]) -> dict:
+    """Use the Cash agent's warning from the latest run, so the card matches the log."""
+    warning = database.activity_log.find_one(
+        {"agent": "cash", "action": "low_cash_warning"},
+        sort=[("_id", -1)],
+    )
+    if warning is not None and warning.get("amount") is not None:
+        raw_date = warning.get("target_id") or ""
+        try:
+            shown = date.fromisoformat(raw_date).strftime("%b %-d, %Y")
+        except ValueError:
+            shown = raw_date or "—"
+        return {"amount": _money(warning["amount"]), "date": shown}
+    worst = min(forecast, key=lambda day: (day["balance"], day["date"])) if forecast else None
+    if worst is None:
+        return {"amount": "—", "date": "—"}
+    return {"amount": _money(worst["balance"]), "date": worst["date"].strftime("%b %-d, %Y")}
 
 
 def _chart(forecast: list[dict]) -> dict:
@@ -96,7 +115,6 @@ def _snapshot() -> dict:
     client, database = connect()
     try:
         forecast = build_forecast(database)
-        worst = min(forecast, key=lambda day: (day["balance"], day["date"])) if forecast else None
         automatic = database.activity_log.count_documents(
             {"outcome": "auto", "agent": {"$ne": "owner"}}
         )
@@ -126,14 +144,7 @@ def _snapshot() -> dict:
                     "message": row.get("message") or "",
                 }
             )
-        lowest = (
-            {"amount": "—", "date": "—"}
-            if worst is None
-            else {
-                "amount": _money(worst["balance"]),
-                "date": worst["date"].strftime("%b %-d, %Y"),
-            }
-        )
+        lowest = _logged_lowest(database, forecast)
         return {
             "error": "",
             "automatic": automatic,

@@ -121,4 +121,4 @@ Start local MongoDB, then from this folder:
 python app.py
 ```
 
-Open http://localhost:8000. The header says Cool Breeze HVAC. Three cards show automatic actions, items waiting on the owner, and the lowest cash balance. Reset demo data reloads the CSVs. Run agents runs the whole department. Approve pays a held bill or sends a reminder. Decline leaves it unpaid and records the choice. The cash chart has a red dashed line at $5,000.
+Open http://localhost:8000. The header says Cool Breeze HVAC. Three cards show automatic actions, items waiting on the owner, and the lowest cash balance from the Cash agent's latest warning (the same dollars as the log). Reset demo data reloads the CSVs. Run agents runs the whole department. Approve pays a held bill or sends a reminder. Decline leaves it unpaid and records the choice. The cash chart has a red dashed line at $5,000.
