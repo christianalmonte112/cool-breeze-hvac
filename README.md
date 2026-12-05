@@ -4,7 +4,7 @@ A small finance department for Cool Breeze HVAC. Four agents (Collections, Cash,
 
 The dollar limits and the demo date (`2026-12-05`) live in `config.py`. Decisions come from those rules. An API key is optional and is not required for this step.
 
-This folder has the project setup, the demo data, and the Collections agent. Cash, Payments, and the CFO are not built yet.
+This folder has the project setup, the demo data, and the Collections and Cash agents. Payments and the CFO are not built yet.
 
 ## What is here
 
@@ -14,6 +14,7 @@ This folder has the project setup, the demo data, and the Collections agent. Cas
 | `check_connection.py` | Connects to MongoDB and prints `Connected` |
 | `seed.py` | Clears the database and loads the demo CSVs |
 | `run_collections.py` | Runs the Collections agent and prints the activity log |
+| `run_cash.py` | Runs the Cash agent and prints the 30-day forecast |
 | `activity.py` | Shared log writer used by every agent |
 | `data/` | Invoices, payments, bills, and vendors |
 | `.env.example` | The settings you copy into `.env` (never commit `.env`) |
@@ -72,3 +73,11 @@ You should see one log row per past-due unpaid invoice. On the demo data that is
 - INV-1007 escalated to the CFO ($1,000 or more).
 - INV-1015 sent to the owner as "marked unpaid but already paid", with no reminder.
 - INV-1018 and INV-1017 reminders sent automatically. Those are ordinary small past-due invoices.
+
+## Run Cash alone
+
+```bash
+python run_cash.py
+```
+
+You should see one row per day from 2026-12-05 through 2027-01-03. The balance stays above $5,000 until the rent bill on 2026-12-17, when it falls to $2,795.00. That day is marked LOW, and the script escalates a low-cash warning to the CFO.

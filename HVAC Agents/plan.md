@@ -79,7 +79,7 @@ Every action records: timestamp, agent, action, target id, amount, reason, and o
 | 1 | Project setup, `config.py`, and a MongoDB script that prints `Connected` | Done |
 | 2 | Fake invoices, payments, bills, vendors, and a seed script | Done |
 | 3 | Collections agent and the activity log | Done |
-| 4 | Cash agent and the 30-day forecast table | Not started |
+| 4 | Cash agent and the 30-day forecast table | Done |
 | 5 | Payments agent | Not started |
 | 6 | CFO agent and `python run_all.py` | Not started |
 | 7 | One web page: summary, owner queue, activity log, cash chart, Reset and Run buttons | Not started |
@@ -157,6 +157,16 @@ python run_collections.py
 
 You want a log row for each past-due invoice. INV-1003 is an automatic reminder. INV-1007 and INV-1012 are escalated to the CFO. INV-1015 goes to the owner as "marked unpaid but already paid" and gets no reminder.
 
+## Step 4 test
+
+From the `codes` folder, after the demo data is loaded:
+
+```bash
+python run_cash.py
+```
+
+You want a 30-day table. The lowest balance is $2,795.00 on 2026-12-17, the rent due date, and that warning is escalated to the CFO.
+
 ## Stop
 
-Step 3 is done. The next step does not start until you say **next**.
+Step 4 is done. The next step does not start until you say **next**.
