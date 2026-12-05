@@ -1,0 +1,68 @@
+"""Reminder text and owner-queue explanations.
+
+The decision is already made by the rules. This file only writes the words.
+If OPENAI_API_KEY is set, an LLM writes them. Otherwise a fixed template is used.
+"""
+
+import os
+
+PAYMENT_LINK = "https://pay.coolbreeze.example/{invoice_id}"
+
+
+def _money(amount) -> str:
+    return f"${float(amount):,.2f}"
+
+
+def _from_model(instruction: str, fallback: str) -> str:
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not key:
+        return fallback
+    try:
+        from openai import OpenAI
+
+        reply = OpenAI(api_key=key).chat.completions.create(
+            model="gpt-4o-mini",
+            temperature=0.2,
+            max_tokens=160,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You write one short, polite sentence for a small HVAC company. "
+                        "Keep every dollar amount, date, invoice id, and link exactly as given."
+                    ),
+                },
+                {"role": "user", "content": instruction},
+            ],
+        )
+        text = (reply.choices[0].message.content or "").strip()
+        return text or fallback
+    except Exception:
+        return fallback
+
+
+def reminder_text(invoice, days_overdue: int) -> str:
+    link = PAYMENT_LINK.format(invoice_id=invoice["invoice_id"])
+    fallback = (
+        f"Hello {invoice['customer']}, this is Cool Breeze HVAC. "
+        f"Invoice {invoice['invoice_id']} for {_money(invoice['amount'])} was due on "
+        f"{invoice['due_date']} and is {days_overdue} days past due. "
+        f"Pay here: {link}"
+    )
+    instruction = (
+        "Write a payment reminder that includes this payment link exactly:\n"
+        f"{fallback}"
+    )
+    return _from_model(instruction, fallback)
+
+
+def already_paid_explanation(invoice) -> str:
+    fallback = (
+        f"{invoice['customer']}'s invoice {invoice['invoice_id']} for "
+        f"{_money(invoice['amount'])} is marked unpaid, but a matching payment "
+        "is already on file. Please confirm before anyone sends a reminder."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this already-paid invoice:\n" + fallback,
+        fallback,
+    )

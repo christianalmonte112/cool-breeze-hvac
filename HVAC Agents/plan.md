@@ -78,7 +78,7 @@ Every action records: timestamp, agent, action, target id, amount, reason, and o
 | --- | --- | --- |
 | 1 | Project setup, `config.py`, and a MongoDB script that prints `Connected` | Done |
 | 2 | Fake invoices, payments, bills, vendors, and a seed script | Done |
-| 3 | Collections agent and the activity log | Not started |
+| 3 | Collections agent and the activity log | Done |
 | 4 | Cash agent and the 30-day forecast table | Not started |
 | 5 | Payments agent | Not started |
 | 6 | CFO agent and `python run_all.py` | Not started |
@@ -147,6 +147,16 @@ python seed.py
 
 You want `Seeded`, then 20 invoices, 8 payments, 10 bills, and 5 vendors.
 
+## Step 3 test
+
+From the `codes` folder, after `python seed.py` has printed `Seeded`:
+
+```bash
+python run_collections.py
+```
+
+You want a log row for each past-due invoice. INV-1003 is an automatic reminder. INV-1007 and INV-1012 are escalated to the CFO. INV-1015 goes to the owner as "marked unpaid but already paid" and gets no reminder.
+
 ## Stop
 
-Step 2 is done. The next step does not start until you say **next**.
+Step 3 is done. The next step does not start until you say **next**.

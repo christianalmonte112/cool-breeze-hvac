@@ -4,7 +4,7 @@ A small finance department for Cool Breeze HVAC. Four agents (Collections, Cash,
 
 The dollar limits and the demo date (`2026-12-05`) live in `config.py`. Decisions come from those rules. An API key is optional and is not required for this step.
 
-This folder has the project setup and the demo data. The agents are not built yet.
+This folder has the project setup, the demo data, and the Collections agent. Cash, Payments, and the CFO are not built yet.
 
 ## What is here
 
@@ -13,6 +13,8 @@ This folder has the project setup and the demo data. The agents are not built ye
 | `config.py` | Dollar limits, the $8,000 starting cash, and the fixed "today" date |
 | `check_connection.py` | Connects to MongoDB and prints `Connected` |
 | `seed.py` | Clears the database and loads the demo CSVs |
+| `run_collections.py` | Runs the Collections agent and prints the activity log |
+| `activity.py` | Shared log writer used by every agent |
 | `data/` | Invoices, payments, bills, and vendors |
 | `.env.example` | The settings you copy into `.env` (never commit `.env`) |
 | `requirements.txt` | Python packages |
@@ -32,7 +34,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env` and replace the sample `MONGODB_URI` with your MongoDB Atlas connection string. In Atlas, allow your current IP under Network Access.
+The sample `.env` points at MongoDB on this machine (`mongodb://127.0.0.1:27017`). Start MongoDB first. Atlas still works if you paste that connection string instead.
 
 ```bash
 python check_connection.py
@@ -56,3 +58,17 @@ python seed.py
 ```
 
 You should see `Seeded`, then the counts: 20 invoices, 8 payments, 10 bills, 5 vendors. The activity log and the owner queue are cleared and left empty. Running it again wipes those collections and loads the same CSVs.
+
+## Run Collections alone
+
+```bash
+python run_collections.py
+```
+
+You should see one log row per past-due unpaid invoice. On the demo data that is:
+
+- INV-1012 escalated to the CFO (more than 90 days). The CFO sends this one to the owner in a later step.
+- INV-1003 reminder sent automatically.
+- INV-1007 escalated to the CFO ($1,000 or more).
+- INV-1015 sent to the owner as "marked unpaid but already paid", with no reminder.
+- INV-1018 and INV-1017 reminders sent automatically. Those are ordinary small past-due invoices.

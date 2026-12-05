@@ -1,6 +1,6 @@
 """Clear the Cool Breeze collections and load the demo CSVs.
 
-Run from the codes folder after .env has your Atlas connection string:
+Run from the codes folder. .env should point at local MongoDB or Atlas:
 
     python seed.py
 """
@@ -68,7 +68,7 @@ def main() -> int:
     uri = os.environ.get("MONGODB_URI", "").strip()
     if not uri or "USER:PASSWORD" in uri:
         print("MONGODB_URI is missing.")
-        print("Copy .env.example to .env and paste your MongoDB Atlas connection string.")
+        print("Copy .env.example to .env. For this demo, use mongodb://127.0.0.1:27017")
         return 1
 
     tables = {name: read_csv(name) for name in FILES}
@@ -83,7 +83,7 @@ def main() -> int:
             if rows:
                 database[name].insert_many(rows)
     except PyMongoError as exc:
-        print("Could not connect. Check the connection string and Atlas network access.")
+        print("Could not connect. Start local MongoDB, or check MONGODB_URI in .env.")
         print(_hide_secrets(str(exc)))
         return 1
     finally:
