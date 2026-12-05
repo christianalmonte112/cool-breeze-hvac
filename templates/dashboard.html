@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cool Breeze HVAC</title>
+  <style>
+    :root {
+      --blue: #1570c2;
+      --blue-deep: #0d4f8b;
+      --blue-soft: #e8f3fc;
+      --ink: #1c2834;
+      --muted: #5d6d7c;
+      --line: #e3ebf3;
+      --green: #e8f7ee;
+      --green-ink: #146c3a;
+      --yellow: #fff4cc;
+      --yellow-ink: #8a6200;
+      --red: #fde8e8;
+      --red-ink: #b42318;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 32px;
+      border-bottom: 3px solid var(--blue);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      display: grid;
+      place-items: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      color: var(--blue-deep);
+    }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .primary { background: var(--blue); color: white; }
+    .primary:hover { background: var(--blue-deep); }
+    .ghost { background: white; color: var(--blue-deep); border: 1px solid #c5d7ea; }
+    .approve { background: var(--blue); color: white; }
+    .decline { background: white; color: var(--red-ink); border: 1px solid #f3c1bd; }
+    main { padding: 28px 32px 48px; max-width: 1100px; margin: 0 auto; }
+    .notice {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+    .error {
+      background: var(--red);
+      color: var(--red-ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 8px 24px rgba(21, 112, 194, 0.06);
+    }
+    .card span { display: block; color: var(--muted); font-size: 0.86rem; }
+    .card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.8rem;
+      letter-spacing: -0.03em;
+      color: var(--blue-deep);
+    }
+    .card em { font-style: normal; color: var(--muted); font-size: 0.86rem; }
+    .summary { color: var(--muted); margin: 4px 0 28px; }
+    section { margin-top: 28px; }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .owner-list { display: grid; gap: 12px; }
+    article.owner {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    article.owner h3 { margin: 0; font-size: 1rem; }
+    article.owner p { margin: 4px 0 0; color: var(--muted); }
+    .owner-buttons { display: flex; gap: 8px; }
+    .empty {
+      border: 1px dashed #c5d7ea;
+      border-radius: 12px;
+      padding: 18px;
+      color: var(--muted);
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 0.92rem; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f7fbfe;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 10px 12px; vertical-align: top; }
+    td.nowrap { white-space: nowrap; }
+    tr.auto { background: var(--green); color: var(--green-ink); }
+    tr.escalated { background: var(--yellow); color: var(--yellow-ink); }
+    tr.owner { background: var(--red); color: var(--red-ink); }
+    .message { display: block; margin-top: 4px; font-size: 0.82rem; }
+    .chart-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 12px 4px;
+    }
+    .legend { display: flex; gap: 18px; color: var(--muted); font-size: 0.86rem; padding: 0 8px 10px; }
+    .swatch { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--blue); margin-right: 6px; vertical-align: middle; }
+    .swatch.floor { border-top: 3px dashed #e11d48; }
+    svg { width: 100%; height: auto; display: block; }
+    @media (max-width: 800px) {
+      header, main { padding-left: 16px; padding-right: 16px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .cards, article.owner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M4 16c3-1 4-4 7-4s4 3 7 4 4 1 4 1" stroke="#1570c2" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4 11c3-1 4-4 7-4s4 3 7 4 4 1 4 1" stroke="#0d4f8b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Cool Breeze HVAC</h1>
+        <p class="sub">Finance department · {{ today }}</p>
+      </div>
+    </div>
+    <div class="actions">
+      <form method="post" action="/reset"><button class="ghost" type="submit">Reset demo data</button></form>
+      <form method="post" action="/run"><button class="primary" type="submit">Run agents</button></form>
+    </div>
+  </header>
+  <main>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    {% if notice %}
+      <div class="notice">{{ notice }}</div>
+    {% endif %}
+
+    <div class="cards">
+      <article class="card">
+        <span>Actions taken automatically</span>
+        <strong>{{ automatic }}</strong>
+      </article>
+      <article class="card">
+        <span>Sent to the owner</span>
+        <strong>{{ waiting }}</strong>
+      </article>
+      <article class="card">
+        <span>Lowest cash balance</span>
+        <strong>{{ lowest.amount }}</strong>
+        <em>{{ lowest.date }}</em>
+      </article>
+    </div>
+    <p class="summary">{{ summary }}</p>
+
+    <section>
+      <h2>Owner needs to decide</h2>
+      {% if queue %}
+        <div class="owner-list">
+          {% for item in queue %}
+            <article class="owner">
+              <div>
+                <h3>{{ item.target_id }} · {{ item.amount }}</h3>
+                <p>{{ item.summary or item.reason }}</p>
+              </div>
+              <div class="owner-buttons">
+                <form method="post" action="/owner/{{ item.target_id }}/approve">
+                  <button class="approve" type="submit">Approve</button>
+                </form>
+                <form method="post" action="/owner/{{ item.target_id }}/decline">
+                  <button class="decline" type="submit">Decline</button>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">Nothing is waiting on you.</div>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Activity log</h2>
+      {% if log_rows %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (ET)</th>
+                <th>Agent</th>
+                <th>Action</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Reason</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in log_rows %}
+                <tr class="{{ row.outcome }}">
+                  <td class="nowrap">{{ row.time }}</td>
+                  <td class="nowrap">{{ row.agent }}</td>
+                  <td class="nowrap">{{ row.action }}</td>
+                  <td class="nowrap">{{ row.item }}</td>
+                  <td class="nowrap">{{ row.amount }}</td>
+                  <td>{{ row.reason }}</td>
+                  <td class="nowrap">{{ row.outcome }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">The log is empty. Run the agents to record what they do.</div>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>30-day cash forecast</h2>
+      <div class="chart-card">
+        {% if chart %}
+          <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Cash balance for the next 30 days, with a line at {{ floor }}">
+            {% for tick in chart.y_ticks %}
+              <line x1="{{ chart.left }}" y1="{{ tick.y }}" x2="{{ chart.right }}" y2="{{ tick.y }}" stroke="#e3ebf3" stroke-width="1"/>
+              <text x="{{ chart.left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end" fill="#5d6d7c" font-size="12">{{ tick.text }}</text>
+            {% endfor %}
+            <line x1="{{ chart.left }}" y1="{{ chart.floor_y }}" x2="{{ chart.right }}" y2="{{ chart.floor_y }}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 5"/>
+            <text x="{{ chart.right + 6 }}" y="{{ chart.floor_y + 4 }}" fill="#e11d48" font-size="12">{{ chart.floor_label }}</text>
+            <polyline fill="none" stroke="#1570c2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="{{ chart.points }}"/>
+            {% if chart.marker %}
+              <circle cx="{{ chart.marker.x }}" cy="{{ chart.marker.y }}" r="5" fill="#0d4f8b"/>
+            {% endif %}
+            {% for label in chart.labels %}
+              <text x="{{ label.x }}" y="{{ chart.height - 8 }}" text-anchor="middle" fill="#5d6d7c" font-size="12">{{ label.text }}</text>
+            {% endfor %}
+          </svg>
+        {% else %}
+          <div class="empty">The chart appears when MongoDB is connected.</div>
+        {% endif %}
+        <div class="legend">
+          <span><i class="swatch"></i>Cash balance</span>
+          <span><i class="swatch floor"></i>{{ floor }} floor</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

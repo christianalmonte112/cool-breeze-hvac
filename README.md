@@ -4,7 +4,7 @@ A small finance department for Cool Breeze HVAC. Four agents (Collections, Cash,
 
 The dollar limits and the demo date (`2026-12-05`) live in `config.py`. Decisions come from those rules. An API key is optional and is not required for this step.
 
-This folder has the project setup, the demo data, and all four agents. The web page is not built yet.
+This folder has the project setup, the demo data, the four agents, and the finance dashboard.
 
 ## What is here
 
@@ -17,6 +17,7 @@ This folder has the project setup, the demo data, and all four agents. The web p
 | `run_cash.py` | Runs the Cash agent and prints the 30-day forecast |
 | `run_payments.py` | Runs the Payments agent and prints the activity log |
 | `run_all.py` | Runs Cash, Collections, Payments, and the CFO |
+| `app.py` | The dashboard at http://localhost:8000 |
 | `activity.py` | Shared log writer used by every agent |
 | `data/` | Invoices, payments, bills, and vendors |
 | `.env.example` | The settings you copy into `.env` (never commit `.env`) |
@@ -111,3 +112,13 @@ The CFO runs Cash, then Collections, then Payments, then decides the escalations
 ```
 
 The owner queue holds INV-1015 (already paid), INV-1012 (more than 90 days), BILL-2004 (duplicate), BILL-2009 (new vendor), BILL-2008 (paying it does not keep cash at $5,000), and BILL-2010 (over $2,500). The CFO approves the Harbor Gym reminder, INV-1007, because it is under $2,500.
+
+## Open the dashboard
+
+Start local MongoDB, then from this folder:
+
+```bash
+python app.py
+```
+
+Open http://localhost:8000. The header says Cool Breeze HVAC. Three cards show automatic actions, items waiting on the owner, and the lowest cash balance. Reset demo data reloads the CSVs. Run agents runs the whole department. Approve pays a held bill or sends a reminder. Decline leaves it unpaid and records the choice. The cash chart has a red dashed line at $5,000.

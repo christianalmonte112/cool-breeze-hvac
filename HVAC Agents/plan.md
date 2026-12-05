@@ -82,7 +82,7 @@ Every action records: timestamp, agent, action, target id, amount, reason, and o
 | 4 | Cash agent and the 30-day forecast table | Done |
 | 5 | Payments agent | Done |
 | 6 | CFO agent and `python run_all.py` | Done |
-| 7 | One web page: summary, owner queue, activity log, cash chart, Reset and Run buttons | Not started |
+| 7 | Dashboard with cards, owner decisions, color-coded log, and cash chart | Done |
 | 8 | `tests/test_answer_key.py` checks the results below | Not started |
 
 ## Tech
@@ -187,6 +187,16 @@ python run_all.py
 
 The last line should be `10 actions taken automatically, 6 sent to the owner.`
 
+## Step 7 test
+
+From the `codes` folder, with local MongoDB running:
+
+```bash
+python app.py
+```
+
+Open http://localhost:8000. You want the Cool Breeze HVAC header, three cards, Approve and Decline on each owner item, green/yellow/red log rows, and a red dashed line at $5,000 on the chart.
+
 ## Stop
 
-Step 6 is done. The next step does not start until you say **next**.
+Step 7 is done. The next step does not start until you say **next**.
