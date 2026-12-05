@@ -165,7 +165,7 @@ From the `codes` folder, after the demo data is loaded:
 python run_cash.py
 ```
 
-You want a 30-day table. The lowest balance is $2,795.00 on 2026-12-17, the rent due date, and that warning is escalated to the CFO.
+You want a 30-day table. INV-1015 is not incoming cash, because PAY-3015 already collected it. The lowest balance is $1,895.00 on 2026-12-17, the rent due date, and that warning is escalated to the CFO.
 
 ## Step 5 test
 
@@ -195,7 +195,7 @@ From the `codes` folder, with local MongoDB running:
 python app.py
 ```
 
-Open http://localhost:8000. You want the Cool Breeze HVAC header, three cards, Approve and Decline on each owner item, green/yellow/red log rows, and a red dashed line at $5,000 on the chart.
+Open http://localhost:8001. You want the Cool Breeze HVAC header, the morning briefing, three cards, Approve and Decline on each owner item, green/yellow/red log rows, and a red dashed line at $5,000 on the chart. The card, the chart, and the BILL-2008 note all show $1,895.00 on December 17.
 
 ## Stop
 
