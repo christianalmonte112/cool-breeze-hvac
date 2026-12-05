@@ -4,7 +4,7 @@ A small finance department for Cool Breeze HVAC. Four agents (Collections, Cash,
 
 The dollar limits and the demo date (`2026-12-05`) live in `config.py`. Decisions come from those rules. An API key is optional and is not required for this step.
 
-This folder has the project setup, the demo data, and the Collections and Cash agents. Payments and the CFO are not built yet.
+This folder has the project setup, the demo data, and the Collections, Cash, and Payments agents. The CFO is not built yet.
 
 ## What is here
 
@@ -15,6 +15,7 @@ This folder has the project setup, the demo data, and the Collections and Cash a
 | `seed.py` | Clears the database and loads the demo CSVs |
 | `run_collections.py` | Runs the Collections agent and prints the activity log |
 | `run_cash.py` | Runs the Cash agent and prints the 30-day forecast |
+| `run_payments.py` | Runs the Payments agent and prints the activity log |
 | `activity.py` | Shared log writer used by every agent |
 | `data/` | Invoices, payments, bills, and vendors |
 | `.env.example` | The settings you copy into `.env` (never commit `.env`) |
@@ -81,3 +82,17 @@ python run_cash.py
 ```
 
 You should see one row per day from 2026-12-05 through 2027-01-03. The balance stays above $5,000 until the rent bill on 2026-12-17, when it falls to $2,795.00. That day is marked LOW, and the script escalates a low-cash warning to the CFO.
+
+## Run Payments alone
+
+```bash
+python run_payments.py
+```
+
+A bill is paid only when the vendor is regular, the amount is under $500, and it is not a copy of another bill. On the demo data:
+
+- BILL-2003 is paid. BILL-2004 is the same vendor, vendor invoice, and amount, so it is held as a duplicate and sent to the owner.
+- BILL-2006 is paid.
+- BILL-2008 and the rent bill BILL-2010 are escalated to the CFO.
+- BILL-2009 is held for the owner because QuickParts Supply is not on the vendor list.
+- The other small regular bills, BILL-2001, BILL-2002, BILL-2005, and BILL-2007, are paid.

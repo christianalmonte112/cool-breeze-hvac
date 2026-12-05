@@ -56,6 +56,29 @@ def reminder_text(invoice, days_overdue: int) -> str:
     return _from_model(instruction, fallback)
 
 
+def duplicate_bill_explanation(bill) -> str:
+    fallback = (
+        f"{bill['bill_id']} from {bill['vendor']} for {_money(bill['amount'])} "
+        f"repeats vendor invoice {bill['vendor_invoice_number']}. "
+        "Please confirm before anyone pays the copy."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this duplicate bill:\n" + fallback,
+        fallback,
+    )
+
+
+def new_vendor_explanation(bill) -> str:
+    fallback = (
+        f"{bill['vendor']} is not a regular vendor. {bill['bill_id']} for "
+        f"{_money(bill['amount'])} is on hold until you approve the vendor."
+    )
+    return _from_model(
+        "Write one friendly line for the owner about this new vendor bill:\n" + fallback,
+        fallback,
+    )
+
+
 def already_paid_explanation(invoice) -> str:
     fallback = (
         f"{invoice['customer']}'s invoice {invoice['invoice_id']} for "
