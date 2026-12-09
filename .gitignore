@@ -6,3 +6,4 @@ venv/
 .pytest_cache/
 .cognee_system/
 .data_storage/
+.env.bak
